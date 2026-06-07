@@ -1,0 +1,63 @@
+# Netlify Configuration for TanStack Start + Supabase Project
+# This file configures build, deployment, and runtime settings for Netlify
+
+[build]
+  # Build command to create optimized production bundle
+  command = "npm run build"
+  
+  # Directory containing built files to deploy
+  publish = "dist"
+  
+  # Node.js version for the build environment
+  node_version = "20"
+  
+  # Environment variables are managed in Netlify UI and imported at build/runtime
+  # No need to hardcode them here - use Netlify dashboard or netlify env:set CLI
+
+# Security headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    X-XSS-Protection = "1; mode=block"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=()"
+
+# Cache static assets for 1 year (Vite includes hash in filenames)
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Don't cache HTML files (allow updates)
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Context-specific settings for different deploy environments
+[context.production]
+  # Production-specific configuration
+  command = "npm run build"
+  
+[context.deploy-preview]
+  # Preview deployment settings
+  command = "npm run build"
+
+[context.branch-deploy]
+  # Branch deployment settings
+  command = "npm run build"
+
+# Environment variables that must be set in Netlify dashboard:
+# Required for Supabase client-side (public):
+# - VITE_SUPABASE_URL
+# - VITE_SUPABASE_PUBLISHABLE_KEY
+# - VITE_SUPABASE_PROJECT_ID
+#
+# Required for Supabase server-side (admin operations):
+# - SUPABASE_URL
+# - SUPABASE_SERVICE_ROLE_KEY
+# - SUPABASE_PROJECT_ID
+#
+# Set these in Netlify Site Settings > Build & Deploy > Environment

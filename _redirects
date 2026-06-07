@@ -1,0 +1,4 @@
+/*    /index.html   200
+
+# Redirect Netlify function API calls (optional - matches netlify.toml)
+/api/*  /.netlify/functions/:splat  200
